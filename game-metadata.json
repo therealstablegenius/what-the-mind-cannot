@@ -17,8 +17,8 @@
   ],
   "engine": "HTML5 Canvas + JavaScript",
   "language": "JavaScript",
-  "releaseStage": "prototype / release candidate",
-  "productionDeployment": "unverified",
+  "releaseStage": "tested standalone browser-preview candidate",
+  "productionDeployment": "not live; GitHub Pages publishing source not configured at validation",
   "contentNotice": "Psychological horror, fictional non-human confrontations.",
   "topics": [
     "blueback-gaming",
@@ -40,10 +40,13 @@
     "pause, checkpoint and reset"
   ],
   "verification": {
-    "recorded": "Prior logic-only smoke report: 13/13 transitions and reset passed.",
+    "recorded": "Node smoke test passed on all 13 campaign transitions and reset; Chromium confirmed canvas startup, movement key input, pause/resume, sound toggle, and reset.",
+    "workflowRun": "https://github.com/therealstablegenius/what-the-mind-cannot/actions/runs/52460857631",
     "outstanding": [
-      "real-browser rendering and device audio",
-      "production visual and map integration"
+      "manual full campaign playthrough",
+      "physical-device audio and accessibility testing",
+      "production visual and map integration",
+      "cinematic audio assets and distinct voice recordings"
     ]
   },
   "source": {

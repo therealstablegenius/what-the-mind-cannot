@@ -97,3 +97,9 @@ Original Howard Rice Media / Blueback Gaming psychological action thriller. Expl
 - Campaign: 13 sequences
 - Topics: blueback-gaming, howard-rice-media, html5-game, canvas, psychological-thriller, action-adventure, kansas-city, accessibility, original-game
 - Source provenance and verification status: `game-metadata.json`.
+
+## Latest release validation
+
+Node smoke test passed on all 13 campaign transitions and reset; Chromium confirmed canvas startup, movement key input, pause/resume, sound toggle, and reset.
+
+[GitHub Actions validation evidence](https://github.com/therealstablegenius/what-the-mind-cannot/actions/runs/52460857631). Tested browser preview only; no public deployment has been verified. Remaining: manual full campaign playthrough; physical-device audio and accessibility testing; production visual and map integration; cinematic audio assets and distinct voice recordings.
