@@ -67,5 +67,11 @@
         "blobSha": "83b3480cc9b534e03b18cbecd1c1a3d8be705217"
       }
     ]
+  },
+  "reserveAudioUpdate": {
+    "narration": "Device text-to-speech, one authored cue per campaign sequence; matching captions and controls. No recorded cast voices yet.",
+    "narrationCoverage": 13,
+    "music": "Recorded score integration pending confirmed asset transfer or approved in-engine alternative.",
+    "productionStatus": "Isolated audio reserve branch; existing public preview unchanged."
   }
 }

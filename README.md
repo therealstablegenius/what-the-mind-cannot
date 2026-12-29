@@ -103,3 +103,7 @@ Original Howard Rice Media / Blueback Gaming psychological action thriller. Expl
 Node smoke test passed on all 13 campaign transitions and reset; Chromium confirmed canvas startup, movement key input, pause/resume, sound toggle, and reset.
 
 [GitHub Actions validation evidence](https://github.com/therealstablegenius/what-the-mind-cannot/actions/runs/52460857631). Tested browser preview only; no public deployment has been verified. Remaining: manual full campaign playthrough; physical-device audio and accessibility testing; production visual and map integration; cinematic audio assets and distinct voice recordings.
+
+
+## Cinematic audio reserve (2026-12-29)
+On branch `reserve/cinematic-audio-20261229`: all 13 campaign chapters have runtime device text-to-speech with matching captions, pause/stop/replay and mute/volume controls. Device voice availability varies; these are not recorded cast performances. The source of record for recorded music remains the original Sound workflow; soundtrack transfer is pending. No shared-site publishing is included in this branch.

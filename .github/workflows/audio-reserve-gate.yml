@@ -1,0 +1,92 @@
+name: What the Mind Cannot reserve audio gate
+on:
+  push:
+    branches: ['reserve/cinematic-audio-20261229']
+permissions:
+  contents: read
+concurrency:
+  group: mind-audio-reserve
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate all thirteen campaign transitions
+        run: node smoke.test.mjs
+      - name: Install browser validation dependency
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Run actual browser smoke test
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { createServer } from 'node:http';
+          import { readFile } from 'node:fs/promises';
+          import { chromium } from 'playwright';
+          const html = await readFile('index.html');
+          const s = createServer((req,res) => {
+            if(req.url === '/' || req.url === '/index.html'){
+              res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+              res.end(html);
+            }else {res.writeHead(404);res.end();}
+          });
+          await new Promise(ok => s.listen(0,'127.0.0.1',ok));
+          let browser;
+          try {
+            browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:1280,height:800}});
+            const errors=[];
+            await page.addInitScript(()=>{
+              const state={spoken:[],cancelled:0};window.__narrationTest=state;
+              Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){state.cancelled++},speak(u){state.spoken.push(u.text)},getVoices(){return []}}});
+              Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text}}});
+            });
+            page.on('pageerror', e=>errors.push(e.message));
+            await page.goto('http://127.0.0.1:'+s.address().port+'/',{waitUntil:'load'});
+            await page.locator('#enter').click();
+            await page.locator('#overlay').waitFor({state:'hidden'});
+            assert.ok((await page.locator('#chapterNo').textContent()).includes('01'));
+            assert.equal(await page.locator('#missionTitle').textContent(),'The Sweeper');
+            assert.ok(await page.locator('#game').isVisible());
+            assert.ok((await page.evaluate(()=>window.__narrationTest.spoken[0])).includes('Grandfather:'));
+            await page.locator('#voice').click();
+            assert.equal(await page.locator('#voice').textContent(),'Narration off');
+            await page.locator('#voice').click();
+            await page.locator('#replayVoice').click();
+            assert.ok(await page.evaluate(()=>window.__narrationTest.spoken.length>=3));
+            await page.keyboard.down('w'); await page.waitForTimeout(300); await page.keyboard.up('w');
+            await page.locator('#pause').click();
+            await page.locator('#overlay').waitFor({state:'visible'});
+            await page.locator('#enter').click();
+            await page.locator('#overlay').waitFor({state:'hidden'});
+            await page.locator('#sound').click();
+            assert.equal(await page.locator('#sound').textContent(),'Sound off');
+            await page.locator('#reset').click();
+            await page.locator('#overlay').waitFor({state:'visible'});
+            assert.equal(await page.locator('#missionTitle').textContent(),'The Sweeper');
+            assert.deepEqual(errors,[]);
+            console.log('Browser startup, controls, pause/resume, sound toggle, and reset passed.');
+          } finally {
+            if(browser) await browser.close();
+            await new Promise(ok=>s.close(ok));
+          }
+          NODE
+      - name: Stage standalone preview only
+        shell: bash
+        run: |
+          mkdir -p site
+          sed -e 's/Reserve Vertical Slice/Standalone Preview/g' -e 's/Reserve prototype/Standalone prototype/g' -e 's/No production deployment./Preview build; full production features pending./g' index.html > site/index.html
+          cp game-metadata.json site/game-metadata.json
+          touch site/.nojekyll
+      - name: Upload tested preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mind-audio-reserve-web
+          path: site
